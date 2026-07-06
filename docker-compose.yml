@@ -1,0 +1,62 @@
+
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg15
+    container_name: yubai-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: yubai_db
+      POSTGRES_USER: yubai_admin
+      POSTGRES_PASSWORD: "Aa153849499"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yubai_admin -d yubai_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: yubai-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    container_name: yubai-minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: yubai
+      MINIO_ROOT_PASSWORD: "Aa153849499"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+networks:
+  default:
+    name: yubai-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
