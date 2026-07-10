@@ -56,6 +56,8 @@ class Settings(BaseSettings):
     # 训练输出目录
     # Ultralytics YOLO 训练结果会输出到 backend/runs/train 下
     TRAIN_OUTPUT_DIR: str = "runs/train"
+    DETECTION_MODEL_PATH: str = "storage/models/rsod_best.pt"
+    DETECTION_DEVICE: str = "cpu"
 
     JWT_SECRET_KEY: str = "yubai-dev-secret-key-2026"
     JWT_ALGORITHM: str = "HS256"

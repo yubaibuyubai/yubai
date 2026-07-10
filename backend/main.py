@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from app.api.auth import router as auth_router
+from app.api.detection import router as detection_router
 from app.api.health import router as health_router
 from app.config.settings import settings
 from app.core.exceptions import register_exception_handlers
@@ -61,6 +62,7 @@ app.add_middleware(RequestLogMiddleware)
 
 # ── 注册路由 ─────────────────────────────────────────
 app.include_router(auth_router)
+app.include_router(detection_router)
 app.include_router(health_router)
 
 

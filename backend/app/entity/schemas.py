@@ -242,6 +242,31 @@ class DetectionTaskDetail(AppBaseModel):
     results: list[DetectionResultResponse] = []
 
 
+class DetectionPrediction(AppBaseModel):
+    """YOLO single-object prediction returned by the local detector."""
+
+    class_id: int
+    class_name: str
+    confidence: float
+    bbox: list[float]
+
+
+class DetectionPredictResponse(AppBaseModel):
+    """Single-image prediction response."""
+
+    file_name: str
+    model_path: str
+    image_width: int
+    image_height: int
+    conf_threshold: float
+    iou_threshold: float
+    image_size: int
+    total_objects: int
+    inference_time_ms: float
+    detections: list[DetectionPrediction] = []
+    annotated_image_base64: Optional[str] = None
+
+
 # --- 检测统计 ---
 
 
