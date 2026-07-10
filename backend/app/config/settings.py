@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     MINIO_SECRET_KEY: str = "Aa153849499"
     MINIO_BUCKET: str = "yubai-images"
     MINIO_SECURE: bool = False
+    # 训练输出目录
+    # Ultralytics YOLO 训练结果会输出到 backend/runs/train 下
+    TRAIN_OUTPUT_DIR: str = "runs/train"
 
     JWT_SECRET_KEY: str = "yubai-dev-secret-key-2026"
     JWT_ALGORITHM: str = "HS256"
