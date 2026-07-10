@@ -4,7 +4,7 @@
 VOC XML → YOLO TXT 数据集格式转换脚本
 
 功能:
-1. 检查原始数据集中图片与XML标注文件的匹配度, 删除不匹配的文件
+1. 检查原始数据集中图片与XML标注文件的匹配度
 2. 将VOC格式的XML标注文件转换为YOLO格式的TXT标注文件
 3. 按8:1:1比例划分训练集/验证集/测试集
 4. 生成YOLO训练所需的data.yaml配置文件
@@ -230,20 +230,15 @@ def main():
 
     print(f"  图片数: {len(image_stems)}, XML数: {len(xml_stems)}")
 
-    # 找出不匹配的文件并删除
+    # 找出不匹配的文件。这里只报告，不修改 raw 原始数据，避免误删老师提供的数据集。
     images_without_xml = image_stems - xml_stems  # 有图片无标注
     xmls_without_image = xml_stems - image_stems  # 有标注无图片
 
-    for stem in images_without_xml:
-        for ext in IMAGE_EXTS:
-            img_file = os.path.join(RAW_IMAGE_DIR, f"{stem}{ext}")
-            if os.path.exists(img_file):
-                os.remove(img_file)
-
-    for stem in xmls_without_image:
-        xml_file = os.path.join(RAW_ANNOTATION_DIR, f"{stem}.xml")
-        if os.path.exists(xml_file):
-            os.remove(xml_file)
+    if images_without_xml:
+        print(f"  警告: {len(images_without_xml)} 张图片没有 XML 标注，将跳过")
+    if xmls_without_image:
+        print(f"  警告: {len(xmls_without_image)} 个 XML 没有对应图片，将跳过")
+    matched_stems = image_stems & xml_stems
 
     # — 步骤2: VOC转YOLO格式 —
     print("\n[2] VOC转YOLO格式")
@@ -266,7 +261,7 @@ def main():
     for f in os.listdir(RAW_IMAGE_DIR):
         if os.path.isfile(os.path.join(RAW_IMAGE_DIR, f)):
             ext = os.path.splitext(f)[1].lower()
-            if ext in IMAGE_EXTS:
+            if ext in IMAGE_EXTS and os.path.splitext(f)[0] in matched_stems:
                 image_files.append(f)
 
     # 设置随机种子, 保证划分结果可重复
@@ -313,7 +308,8 @@ def main():
     print("\n[4] 生成data.yaml")
 
     # 构建YAML内容
-    yaml_content = f"""path: ./os.path.basename(OUTPUT_DIR)
+    dataset_path = OUTPUT_DIR.replace("\\", "/")
+    yaml_content = f"""path: "{dataset_path}"
 train: images/train
 val: images/val
 test: images/test

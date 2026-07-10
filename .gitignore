@@ -74,6 +74,7 @@ logs/
 *.log.*
 
 # ── 数据文件 ────────────────────────────────────────
+datasets/
 backend/datasets/
 *.csv
 *.xlsx
